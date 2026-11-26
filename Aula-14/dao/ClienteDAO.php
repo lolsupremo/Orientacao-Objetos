@@ -28,7 +28,7 @@ class ClienteDAO
                 null
 
             ));
-        }elseif ($cliente instanceof ClientePJ) {
+        } elseif ($cliente instanceof ClientePJ) {
             $stm->execute(array(
                 $cliente->getTipo(),
                 $cliente->getNomeSocial(),
@@ -37,7 +37,7 @@ class ClienteDAO
                 null,
                 $cliente->getNome(),
                 $cliente->getNroDoc()
-                
+
 
             ));
         }
@@ -67,28 +67,53 @@ class ClienteDAO
 
             if ($tipo == 'F') {
                 $cliente = new ClientePF($d['nome_completo'], $d['cpf'], $d['email'], $d['nome_social']);
-
             } elseif ($tipo == 'J') {
                 $cliente = new ClientePJ($d['razao_social'], $d['cnpj'], $d['email'], $d['nome_social']);
-
             } else
                 continue;
-            
+
             $cliente->setId($d['id']);
-            
+
             $clientes[] = $cliente;
-
-
         }
 
         return $clientes;
-
     }
 
-    public function buscarCliente($id){
+    public function buscarCliente(int $id)
+    {
 
-        
+        $sql = "SELECT * FROM clientes WHERE id = trim($id)";
 
+        $conexao = Conexao::getConexao();
+        $stm = $conexao->prepare($sql);
+        $stm->execute();
+        $dados = $stm->fetchAll();
+
+        $clientes = $this->mapear($dados);
+
+        if ($clientes != null) {
+            return $clientes[0];
+        }
+        return null;
     }
 
+    public function deletarCliente(int $id)
+    {
+
+        $cliente = $this->buscarCliente($id);
+
+        if ($cliente != null) {
+            $sql = "DELETE FROM clientes WHERE id = trim($id)";
+
+            $conexao = Conexao::getConexao();
+            $stm = $conexao->prepare($sql);
+            $stm->execute();
+
+            return $cliente[0];
+        }
+
+
+        return null;
+    }
 }

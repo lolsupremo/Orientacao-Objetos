@@ -60,6 +60,41 @@ do {
                 echo $c . "\n";
             }
             break;
+
+        case 4:
+
+            echo "Digite o ID do cliente: ";
+            $id = readline();
+            $cliente = $clienteDAO->buscarCliente($id);
+
+            if ($cliente != null) {
+                echo $cliente . "\n";
+            } else {
+
+                echo "Cliente buscado não existe \n";
+
+            }
+
+            break;
+
+        case 5:
+
+            echo "Digite o ID do cliente que voce deseja excluir: ";
+            $id = readline();
+            $cliente = $clienteDAO->deletarCliente($id);
+
+            if ($cliente != null) {
+
+                echo $cliente . "\nEsse cliente foi deletado com sucesso\n";
+
+            } else {
+
+                echo "Cliente buscado não existe \n";
+
+            }
+
+            break;
+
         case 0:
             echo "Saindo...\n";
             break;
