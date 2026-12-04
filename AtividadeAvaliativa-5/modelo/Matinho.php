@@ -172,7 +172,7 @@ class Matinho
             return;
         }
 
-        if ($resultado["eficacia"] === 0) {
+        if ($resultado["eficacia"] == 0) {
             echo "O ataque nao teve efeito.\n";
             return;
         }

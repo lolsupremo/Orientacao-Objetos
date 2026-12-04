@@ -24,28 +24,28 @@ function criarPokemonDoPokedex(array $dados)
 function adicionarPokemonAoTreinador(Treinador $treinador, Pokemon $pokemon)
 {
     $espacos = [
-        1 => $treinador->getPokemon1Id(),
-        2 => $treinador->getPokemon2Id(),
-        3 => $treinador->getPokemon3Id(),
-        4 => $treinador->getPokemon4Id(),
-        5 => $treinador->getPokemon5Id(),
-        6 => $treinador->getPokemon6Id()
+        1 => $treinador->getPokemon1(),
+        2 => $treinador->getPokemon2(),
+        3 => $treinador->getPokemon3(),
+        4 => $treinador->getPokemon4(),
+        5 => $treinador->getPokemon5(),
+        6 => $treinador->getPokemon6()
     ];
 
     foreach ($espacos as $numero => $id) {
         if ($id == null) {
             if ($numero == 1) {
-                $treinador->setPokemon1Id($pokemon->getId());
+                $treinador->setPokemon1($pokemon);
             } elseif ($numero == 2) {
-                $treinador->setPokemon2Id($pokemon->getId());
+                $treinador->setPokemon2($pokemon);
             } elseif ($numero == 3) {
-                $treinador->setPokemon3Id($pokemon->getId());
+                $treinador->setPokemon3($pokemon);
             } elseif ($numero == 4) {
-                $treinador->setPokemon4Id($pokemon->getId());
+                $treinador->setPokemon4($pokemon);
             } elseif ($numero == 5) {
-                $treinador->setPokemon5Id($pokemon->getId());
+                $treinador->setPokemon5($pokemon);
             } else {
-                $treinador->setPokemon6Id($pokemon->getId());
+                $treinador->setPokemon6($pokemon);
             }
             return true;
         }
@@ -58,61 +58,71 @@ $treinadorDAO = new TreinadorDAO();
 $pokemonDAO = new PokemonDAO();
 $matinho = new Matinho();
 $pokedex = new Pokedex();
+do {
+    $continuar = true;
+    echo "Voce ja tem um treinador salvo? (s/n) Ou deseja listar? (l): ";
+    $resposta = readline();
 
-echo "Voce ja tem um treinador salvo? (s/n): ";
-$resposta = readline();
+    if ($resposta == 's') {
+        $nome = readline("Digite o nome do treinador: ");
+        $treinadores = $treinadorDAO->buscarPorNome($nome);
 
-if ($resposta == 's') {
-    $nome = readline("Digite o nome do treinador: ");
-    $treinador = $treinadorDAO->buscarPorNome($nome);
-
-    if ($treinador == null) {
-        echo "Treinador nao encontrado.\n";
-        exit;
-    }
-
-    $pokemons = $pokemonDAO->buscarPorTreinador($treinador->getId());
-    if (count($pokemons) == 0) {
-        echo "Nenhum Pokemon salvo para este treinador.\n";
-        exit;
-    }
-    $pokemonAtivo = $pokemons[0];
-} elseif ($resposta === 'n') {
-    $nome = trim(readline("Digite o nome do seu treinador: "));
-    $treinador = new Treinador($nome);
-    $treinadorDAO->inserir($treinador);
-
-    echo "\nEscolha seu Pokemon inicial:\n";
-    echo "1 - Bulbasaur\n";
-    echo "2 - Charmander\n";
-    echo "3 - Squirtle\n";
-    $escolha = readline("Digite 1, 2 ou 3: ");
-
-    if ($escolha > 0 and $escolha < 4) {
-        if ($escolha == 1) {
-            $pokemonInicial = 1; // Bulbasaur
-        } elseif ($escolha == 2) {
-            $pokemonInicial = 4; // Charmander
+        if ($treinadores == null) {
+            echo "Treinador nao encontrado.\n";
         } else {
-            $pokemonInicial = 7; // Squirtle
-        }
-        $pokemonAtivo = criarPokemonDoPokedex(
-            $pokedex->RetornarPokemons()[$pokemonInicial]
-        );
-        $pokemonAtivo->setIdTreinador($treinador->getId());
-        $pokemonDAO->inserir($pokemonAtivo);
+            $treinador = $treinadores[0];
 
-        $treinador->setPokemon1Id($pokemonAtivo->getId());
-        $treinadorDAO->atualizar($treinador);
-        $pokemons = [$pokemonAtivo];
+            $pokemons = $treinador->getPokemons();
+            if (count($pokemons) == 0) {
+                echo "Nenhum Pokemon salvo para este treinador.\n";
+            } else {
+                $pokemonAtivo = $pokemons[0];
+                $continuar = false;
+            }
+        }
+    } elseif ($resposta == 'n') {
+        $nome = readline("Digite o nome do seu treinador: ");
+        
+
+        echo "\nEscolha seu Pokemon inicial:\n";
+        echo "1 - Bulbasaur\n";
+        echo "2 - Charmander\n";
+        echo "3 - Squirtle\n";
+        $escolha = readline("Digite 1, 2 ou 3: ");
+
+        if ($escolha > 0 and $escolha < 4) {
+            if ($escolha == 1) {
+                $pokemonInicial = 1; // Bulbasaur
+            } elseif ($escolha == 2) {
+                $pokemonInicial = 4; // Charmander
+            } else {
+                $pokemonInicial = 7; // Squirtle
+            }
+            $pokemonAtivo = criarPokemonDoPokedex(
+                $pokedex->RetornarPokemons()[$pokemonInicial]
+            );
+            $treinador = new Treinador($nome, $pokemonAtivo);
+            $treinador = $treinadorDAO->inserir($treinador);
+
+            $pokemonDAO->inserir($pokemonAtivo);
+
+            $treinador->setPokemon1($pokemonAtivo);
+            $treinadorDAO->atualizar($treinador);
+            $pokemons = [$pokemonAtivo];
+            $continuar = false;
+        } else {
+            echo "Escolha invalida.\n";
+        }
+    } elseif ($resposta == 'l') {
+        foreach ($treinadorDAO->ListarTreinadores() as $treinador) {
+            echo $treinador;
+            echo "-------------------------\n";
+        }
     } else {
-        echo "Escolha invalida.\n";
-        exit;
+        echo "Resposta invalida.\n";
     }
-} else {
-    echo "Resposta invalida.\n";
-    exit;
-}
+} while ($continuar);
+
 
 while (true) {
     system("clear");
@@ -122,8 +132,9 @@ while (true) {
     echo "1 - Ver status do pokemon ativo\n";
     echo "2 - Entrar no matinho\n";
     echo "3 - Selecionar Pokemon\n";
-    echo "4 - Salvar\n";
-    echo "5 - Sair\n";
+    echo "4 - Liberar Pokemon\n";
+    echo "5 - Salvar\n";
+    echo "6 - Sair\n";
     $opcao = trim(readline("Escolha uma opcao: "));
 
     switch ($opcao) {
@@ -156,69 +167,74 @@ while (true) {
                 echo "2 - Batalhar\n";
                 echo "3 - Fugir\n";
                 $acao = trim(readline("Escolha uma opcao: "));
+                switch ($acao) {
+                    case '1':
+                        if ($matinho->tentarCaptura($selvagem, $raridade, $tentativa)) {
+                            $selvagem;
+                            $pokemonDAO->inserir($selvagem);
+                            $pokemons[] = $selvagem;
 
-                if ($acao == '1') {
-                    if ($matinho->tentarCaptura($selvagem, $raridade, $tentativa)) {
-                        $selvagem->setIdTreinador($treinador->getId());
-                        $pokemonDAO->inserir($selvagem);
-                        $pokemons[] = $selvagem;
+                            if (adicionarPokemonAoTreinador($treinador, $selvagem) == false) {
+                                echo "\nOs seis espacos da equipe estao ocupados.\n";
+                            } else {
+                                $treinadorDAO->atualizar($treinador);
+                            }
 
-                        if (adicionarPokemonAoTreinador($treinador, $selvagem) == false) {
-                            echo "\nOs seis espacos da equipe estao ocupados.\n";
-                        } else {
-                            $treinadorDAO->atualizar($treinador);
+                            echo "\nCapturado! {$selvagem->getNome()} agora faz parte da equipe.\n";
+                            $capturou = true;
+                            readline("Pressione Enter para continuar...");
+                            break;
                         }
 
-                        echo "\nCapturado! {$selvagem->getNome()} agora faz parte da equipe.\n";
-                        $capturou = true;
-                        readline("Pressione Enter para continuar...");
+                        echo "\n{$selvagem->getNome()} escapou da Pokebola.\n";
                         break;
-                    }
+                    case '2':
+                        $resultado = $matinho->batalhar($pokemonAtivo, $selvagem);
+                        echo "\n" . $resultado["mensagem"] . "\n";
+                        $treinador->setDinheiro(
+                            $treinador->getDinheiro() + $resultado["dinheiro"]
+                        );
 
-                    echo "\n{$selvagem->getNome()} escapou da Pokebola.\n";
-                } elseif ($acao == '2') {
-                    $resultado = $matinho->batalhar($pokemonAtivo, $selvagem);
-                    echo "\n" . $resultado["mensagem"] . "\n";
-                    $treinador->setDinheiro(
-                        $treinador->getDinheiro() + $resultado["dinheiro"]
-                    );
+                        if ($resultado["dinheiro"] > 0) {
+                            $pokemonDAO->atualizar($pokemonAtivo);
+                        }
+                        $treinadorDAO->atualizar($treinador);
 
-                    if ($resultado["dinheiro"] > 0) {
-                        $pokemonDAO->atualizar($pokemonAtivo);
-                    }
-                    $treinadorDAO->atualizar($treinador);
+                        if ($treinador->getDinheiro() <= 0) {
+                            echo "\nSeu dinheiro acabou. Voce perdeu o jogo!\n";
+                            exit;
+                        }
 
-                    if ($treinador->getDinheiro() <= 0) {
-                        echo "\nSeu dinheiro acabou. Voce perdeu o jogo!\n";
-                        exit;
-                    }
+                        if ($resultado["venceu"]) {
+                            echo $selvagem->getNome() . " foi derrotado.\n";
+                            $batalhaConcluida = true;
+                            break;
+                        }
 
-                    if ($resultado["venceu"]) {
-                        echo $selvagem->getNome() . " foi derrotado.\n";
-                        $batalhaConcluida = true;
-                        break;
-                    }
-
-                    if ($resultado["fugiu"]) {
+                        if ($resultado["fugiu"]) {
+                            $fugiu = true;
+                            break;
+                        }
+                    case '3':
+                        echo "\nVoce fugiu.\n";
                         $fugiu = true;
                         break;
-                    }
-                } elseif ($acao == '3') {
-                    echo "\nVoce fugiu.\n";
-                    $fugiu = true;
+                    default:
+                        echo "\nOpcao invalida.\n";
+                        $tentativa--;
+                        break;
+                }
+                if ($capturou or $fugiu or $batalhaConcluida) {
                     break;
-                } else {
-                    echo "\nOpcao invalida.\n";
-                    $tentativa--;
                 }
             }
-
             if (!$capturou && !$fugiu && !$batalhaConcluida) {
                 echo "\n" . $selvagem->getNome() . " fugiu apos cinco tentativas.\n";
             }
 
             readline("\nPressione Enter para continuar...");
             break;
+
 
         case '3':
             echo "\nSua equipe:\n";
@@ -239,6 +255,45 @@ while (true) {
             break;
 
         case '4':
+            echo "\nSua equipe:\n";
+            foreach ($pokemons as $indice => $pokemonEquipe) {
+                echo ($indice + 1) . " - " . $pokemonEquipe->getNome()
+                    . " (nivel " . $pokemonEquipe->getNivel() . ")\n";
+            }
+            echo "\nSelecione o numero do Pokemon que deseja liberar (ou qualquer coisa para sair): ";
+            $escolha = readline();
+            switch ($escolha) {
+                case '1':
+                    $treinador->setPokemon1(null);
+                    
+                    array_splice($pokemons, 0, 1);
+                    break;
+                case '2':
+                    $treinador->setPokemon2(null);
+                    $pokemons[1] = null;
+                    break;
+                case '3':
+                    $treinador->setPokemon3(null);
+                    $pokemons[2] = null;
+                    break;
+                case '4':
+                    $treinador->setPokemon4(null);
+                    $pokemons[3] = null;
+                    break;
+                case '5':
+                    $treinador->setPokemon5(null);
+                    $pokemons[4] = null;
+                    break;
+                case '6':
+                    $treinador->setPokemon6(null);
+                    $pokemons[5] = null;
+                    break;
+            }
+
+
+
+            break;
+        case '5':
             foreach ($pokemons as $pokemonEquipe) {
                 $pokemonDAO->atualizar($pokemonEquipe);
             }
@@ -247,10 +302,13 @@ while (true) {
             readline("Pressione Enter para continuar...");
             break;
 
-        case '5':
+        case '6':
+            foreach ($pokemons as $pokemonEquipe) {
+                $pokemonDAO->atualizar($pokemonEquipe);
+            }
+            $treinadorDAO->atualizar($treinador);
             echo "\nObrigado por jogar!\n";
             exit;
-            break;
 
         default:
             echo "\nOpcao invalida.\n";

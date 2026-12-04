@@ -1,24 +1,42 @@
 <?php
 
+require_once 'Pokedex.php';
 class Treinador
 {
     private $id;
     private $nome;
     private $dinheiro;
-    private $ginasiosVencidos;
-    private $pokemon_1_id;
-    private $pokemon_2_id;
-    private $pokemon_3_id;
-    private $pokemon_4_id;
-    private $pokemon_5_id;
-    private $pokemon_6_id;
+    private ?Pokemon $pokemon_1 = null;
+    private ?Pokemon $pokemon_2  = null;
+    private ?Pokemon $pokemon_3 = null;
+    private ?Pokemon $pokemon_4 = null;
+    private ?Pokemon $pokemon_5 = null;
+    private ?Pokemon $pokemon_6 = null;
 
-    public function __construct($nome, $pokemon_1_id = null)
+    public function __construct($nome, ?Pokemon $pokemon_1)
     {
         $this->nome = $nome;
-        $this->pokemon_1_id = $pokemon_1_id;
+        $this->pokemon_1 = $pokemon_1;
         $this->dinheiro = 1000;
-        $this->ginasiosVencidos = [];
+    }
+    public function __toString()
+    {
+        return "Treinador: " . $this->nome . "\n" .
+            "Dinheiro: " . $this->dinheiro . "\n";
+            
+    }
+
+    public function getPokemons()
+    {
+        $pokemons = [
+            $this->pokemon_1,
+            $this->pokemon_2,
+            $this->pokemon_3,
+            $this->pokemon_4,
+            $this->pokemon_5,
+            $this->pokemon_6
+        ];
+        return $pokemons;
     }
 
     public function getId()
@@ -51,74 +69,64 @@ class Treinador
         $this->dinheiro = $dinheiro;
     }
 
-    public function getGinasiosVencidos()
+    public function getPokemon1() : ?Pokemon
     {
-        return $this->ginasiosVencidos;
+        return $this->pokemon_1;
     }
 
-    public function setGinasiosVencidos($ginasiosVencidos)
+    public function setPokemon1($pokemon_1)
     {
-        $this->ginasiosVencidos = $ginasiosVencidos;
+        $this->pokemon_1 = $pokemon_1;
     }
 
-    public function getPokemon1Id()
+    public function getPokemon2() : ?Pokemon
     {
-        return $this->pokemon_1_id;
+        return $this->pokemon_2;
     }
 
-    public function setPokemon1Id($pokemon_1_id)
+    public function getPokemon3() : ?Pokemon
     {
-        $this->pokemon_1_id = $pokemon_1_id;
+        return $this->pokemon_3;
     }
 
-    public function getPokemon2Id()
+    public function getPokemon4() : ?Pokemon
     {
-        return $this->pokemon_2_id;
+        return $this->pokemon_4;
     }
 
-    public function getPokemon3Id()
+    public function getPokemon5() : ?Pokemon
     {
-        return $this->pokemon_3_id;
+        return $this->pokemon_5;
     }
 
-    public function getPokemon4Id()
+    public function getPokemon6() : ?Pokemon
     {
-        return $this->pokemon_4_id;
+        return $this->pokemon_6;
     }
 
-    public function getPokemon5Id()
+    public function setPokemon2($pokemon_2)
     {
-        return $this->pokemon_5_id;
+        $this->pokemon_2 = $pokemon_2;
     }
 
-    public function getPokemon6Id()
+    public function setPokemon3($pokemon_3)
     {
-        return $this->pokemon_6_id;
+        $this->pokemon_3 = $pokemon_3;
     }
 
-    public function setPokemon2Id($pokemon_2_id)
+    public function setPokemon4($pokemon_4)
     {
-        $this->pokemon_2_id = $pokemon_2_id;
-    }
-
-    public function setPokemon3Id($pokemon_3_id)
-    {
-        $this->pokemon_3_id = $pokemon_3_id;
-    }
-
-    public function setPokemon4Id($pokemon_4_id)
-    {
-        $this->pokemon_4_id = $pokemon_4_id;
+        $this->pokemon_4 = $pokemon_4;
     }   
 
-    public function setPokemon5Id($pokemon_5_id)
+    public function setPokemon5($pokemon_5)
     {
-        $this->pokemon_5_id = $pokemon_5_id;
+        $this->pokemon_5 = $pokemon_5;
     }
 
-    public function setPokemon6Id($pokemon_6_id)
+    public function setPokemon6($pokemon_6)
     {
-        $this->pokemon_6_id = $pokemon_6_id;
+        $this->pokemon_6 = $pokemon_6;
     }
 }
 

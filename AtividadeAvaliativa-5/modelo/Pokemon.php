@@ -4,7 +4,6 @@ class Pokemon
 {
 
     private $id;
-    private $id_treinador;
     private $nome;
     private $tipo;
     private $experiencia;
@@ -24,15 +23,9 @@ class Pokemon
         $this->id = $id;
     }
 
-    public function getIdTreinador()
-    {
-        return $this->id_treinador;
-    }
+    
 
-    public function setIdTreinador($id_treinador)
-    {
-        $this->id_treinador = $id_treinador;
-    }
+    
 
     public function getNome()
     {

@@ -8,12 +8,11 @@ class PokemonDAO
     public function inserir(Pokemon $pokemon)
     {
         $sql = "INSERT INTO pokemons
-            (dono_id, nome, tipo, experiencia, ataque, defesa, pontos_vida, velocidade, nivel)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            ( nome, tipo, experiencia, ataque, defesa, pontos_vida, velocidade, nivel)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         $conexao = Conexao::getConexao();
         $stm = $conexao->prepare($sql);
         $stm->execute(array(
-            $pokemon->getIdTreinador(),
             $pokemon->getNome(),
             $pokemon->getTipo(),
             $pokemon->getExperiencia(),
@@ -29,12 +28,11 @@ class PokemonDAO
 
     public function atualizar(Pokemon $pokemon)
     {
-        $sql = "UPDATE pokemons SET dono_id = ?, nome = ?, tipo = ?, experiencia = ?, ataque = ?,
+        $sql = "UPDATE pokemons SET nome = ?, tipo = ?, experiencia = ?, ataque = ?,
             defesa = ?, pontos_vida = ?, velocidade = ?, nivel = ? WHERE id = ?";
         $conexao = Conexao::getConexao();
         $stm = $conexao->prepare($sql);
         return $stm->execute(array(
-            $pokemon->getIdTreinador(),
             $pokemon->getNome(),
             $pokemon->getTipo(),
             $pokemon->getExperiencia(),
@@ -55,17 +53,11 @@ class PokemonDAO
         $stm->execute(array($id));
         $dados = $stm->fetchAll();
         $pokemons = $this->mapear($dados);
-        return $pokemons ? $pokemons[0] : null;
-    }
 
-    public function buscarPorTreinador($donoId)
-    {
-        $sql = "SELECT * FROM pokemons WHERE dono_id = $donoId";
-        $conexao = Conexao::getConexao();
-        $stm = $conexao->prepare($sql);
-        $stm->execute();
-        $pokemons = $stm->fetchAll();
-        return $this->mapear($pokemons);
+        if(count($pokemons) > 0) {
+            return $pokemons[0];
+        }
+
         return null;
     }
 
@@ -79,7 +71,6 @@ class PokemonDAO
 
             $pokemon = new Pokemon();
             $pokemon->setId($d['id']);
-            $pokemon->setIdTreinador($d['dono_id']);
             $pokemon->setNome($d['nome']);
             $pokemon->setTipo($d['tipo']);
             $pokemon->setExperiencia($d['experiencia']);
