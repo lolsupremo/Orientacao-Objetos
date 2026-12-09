@@ -13,10 +13,9 @@ class Treinador
     private ?Pokemon $pokemon_5 = null;
     private ?Pokemon $pokemon_6 = null;
 
-    public function __construct($nome, ?Pokemon $pokemon_1)
+    public function __construct($nome)
     {
         $this->nome = $nome;
-        $this->pokemon_1 = $pokemon_1;
         $this->dinheiro = 1000;
     }
     public function __toString()

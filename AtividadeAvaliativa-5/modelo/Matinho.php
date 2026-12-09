@@ -6,41 +6,41 @@ require_once 'modelo/Pokemon.php';
 class Matinho
 {
     private $vantagens = [
-        "FO" => ["PL", "IN", "GE", "AC"],
+        "FO" => ["PL", "IN", "GE"],
         "AG" => ["FO", "TE", "PE"],
         "PL" => ["AG", "TE", "PE"],
         "EL" => ["AG", "VO"],
-        "TE" => ["FO", "EL", "VE", "PE", "AC"],
+        "TE" => ["FO", "EL", "VE", "PE"],
         "IN" => ["PL", "PS"],
         "VO" => ["PL", "LU", "IN"],
         "PS" => ["LU", "VE"],
-        "LU" => ["NO", "GE", "PE", "AC"],
+        "LU" => ["NO", "GE", "PE"],
         "GE" => ["PL", "TE", "DR", "VO"],
         "PE" => ["FO", "IN", "VO", "GE"],
         "DR" => ["DR"],
         "VE" => ["PL", "FA"],
         "FT" => ["PS", "FT"],
-        "AC" => ["GE", "PE", "FA"],
-        "FA" => ["LU", "DR"]
+        "FA" => ["LU", "DR"],
+        "NO" => [null]
     ];
 
     private $resistencias = [
         "FO" => ["FO", "AG", "PE", "DR"],
         "AG" => ["AG", "PL", "DR"],
-        "PL" => ["FO", "PL", "VO", "IN", "VE", "DR", "AC"],
+        "PL" => ["FO", "PL", "VO", "IN", "VE", "DR"],
         "EL" => ["EL", "PL", "DR"],
         "TE" => ["PL", "IN"],
-        "IN" => ["FO", "LU", "VO", "VE", "FT", "AC", "FA"],
-        "VO" => ["EL", "PE", "AC"],
-        "PS" => ["PS", "AC"],
+        "IN" => ["FO", "LU", "VO", "VE", "FT", "FA"],
+        "VO" => ["EL", "PE"],
+        "PS" => ["PS"],
         "LU" => ["VE", "VO", "PS", "IN", "FA"],
-        "GE" => ["FO", "AG", "GE", "AC"],
-        "PE" => ["LU", "TE", "AC"],
-        "DR" => ["AC"],
+        "GE" => ["FO", "AG", "GE"],
+        "PE" => ["LU", "TE"],
+        "DR" => [],
         "VE" => ["VE", "TE", "PE"],
         "FT" => ["NO"],
-        "AC" => ["FO", "AG", "EL", "AC"],
-        "FA" => ["FO", "VE", "AC"]
+        "FA" => ["FO", "VE"],
+        "NO" => [null]
     ];
 
     private $raridades = [
@@ -83,7 +83,7 @@ class Matinho
         while ($hpJogador > 0 && $hpSelvagem > 0) {
             echo "\n{$jogador->getNome()} HP: $hpJogador | ";
             echo "{$Selvagem->getNome()} HP: $hpSelvagem\n";
-            $acao = trim(readline("[a/f ]: "));
+            $acao = trim(readline("[a/f]: "));
 
             if ($acao === "f") {
                 return [
@@ -95,20 +95,20 @@ class Matinho
                 ];
             }
 
-            if ($acao !== "a" && $acao !== "") {
+            if ($acao !== "a" && $acao !== "f") {
                 echo "Opcao invalida. Digite a para atacar ou f para fugir.\n";
                 continue;
             }
 
             if ($jogador->getVelocidade() >= $Selvagem->getVelocidade()) {
-                $this->aplicarAtaque($jogador, $Selvagem, $hpSelvagem);
+                $hpSelvagem = $this->aplicarAtaque($jogador, $Selvagem, $hpSelvagem);
                 if ($hpSelvagem > 0) {
-                    $this->aplicarAtaque($Selvagem, $jogador, $hpJogador);
+                    $hpJogador = $this->aplicarAtaque($Selvagem, $jogador, $hpJogador);
                 }
             } else {
-                $this->aplicarAtaque($Selvagem, $jogador, $hpJogador);
+                $hpJogador = $this->aplicarAtaque($Selvagem, $jogador, $hpJogador);
                 if ($hpJogador > 0) {
-                    $this->aplicarAtaque($jogador, $Selvagem, $hpSelvagem);
+                    $hpSelvagem = $this->aplicarAtaque($jogador, $Selvagem, $hpSelvagem);
                 }
             }
         }
@@ -145,36 +145,35 @@ class Matinho
             $defensor->getTipo()
         );
         $precisao = 75 + (($atacante->getNivel() - $defensor->getNivel()) * 3);
-        $precisao += $eficacia > 1 ? 10 : ($eficacia < 1 ? -10 : 0);
         $precisao = max(35, min(95, $precisao));
 
         if (rand(1, 100) > $precisao) {
             return ["acertou" => false, "dano" => 0, "eficacia" => $eficacia];
         }
 
-        if ($eficacia === 0) {
+        if ($eficacia == 0) {
             return ["acertou" => true, "dano" => 0, "eficacia" => $eficacia];
         }
 
         $danoBase = ($atacante->getAtaque() * 0.5)
             + ($atacante->getNivel() * 1.5)
             - ($defensor->getDefesa() * 0.2);
-        $dano = max(1, (int) round($danoBase * $eficacia * (rand(85, 115) / 100)));
+        $dano = max(1, round($danoBase * $eficacia));
 
         return ["acertou" => true, "dano" => $dano, "eficacia" => $eficacia];
     }
 
-    private function aplicarAtaque(Pokemon $atacante, Pokemon $defensor, &$hpDefensor)
+    private function aplicarAtaque(Pokemon $atacante, Pokemon $defensor, $hpDefensor)
     {
         $resultado = $this->executarAtaque($atacante, $defensor);
         if (!$resultado["acertou"]) {
             echo $atacante->getNome() . " errou o ataque.\n";
-            return;
+            return $hpDefensor;
         }
 
         if ($resultado["eficacia"] == 0) {
             echo "O ataque nao teve efeito.\n";
-            return;
+            return $hpDefensor;
         }
 
         $hpDefensor = max(0, $hpDefensor - $resultado["dano"]);
@@ -184,6 +183,7 @@ class Matinho
         } elseif ($resultado["eficacia"] < 1) {
             echo "Nao foi muito efetivo...\n";
         }
+        return $hpDefensor;
     }
 
     private function calcularEficacia($tipoAtaque, $tipoDefesa)
@@ -193,21 +193,25 @@ class Matinho
             || ($tipoAtaque === "LU" && $tipoDefesa === "FT")) {
             return 0;
         }
+        if ($this->vantagens[$tipoAtaque] != null)
+        foreach ($this->vantagens[$tipoAtaque] as $vantagem) {
+            if ($tipoDefesa == $vantagem) {
+                    return 2;
+                }
+            }
 
-        if (in_array($tipoDefesa, $this->vantagens[$tipoAtaque] ?? [], true)) {
-            return 2;
-        }
-
-        if (in_array($tipoDefesa, $this->resistencias[$tipoAtaque] ?? [], true)) {
-            return 0.5;
+        foreach ($this->resistencias[$tipoAtaque] as $resistencia) {
+            if ($tipoDefesa == $resistencia) {
+                return 0.5;
+            }
         }
 
         return 1;
     }
 
-    public function tentarCaptura(Pokemon $Selvagem, $raridade, $tentativa)
+    public function tentarCaptura($raridade)
     {
-        $chance = $this->raridades[$raridade]["chance"] - (($tentativa - 1) * 5);
+        $chance = $this->raridades[$raridade]["chance"];
         return rand(1, 100) <= max(5, $chance);
     }
 

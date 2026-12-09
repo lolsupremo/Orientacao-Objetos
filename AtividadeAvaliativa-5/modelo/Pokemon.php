@@ -23,10 +23,6 @@ class Pokemon
         $this->id = $id;
     }
 
-    
-
-    
-
     public function getNome()
     {
         return $this->nome;
@@ -55,6 +51,7 @@ class Pokemon
     public function setExperiencia($experiencia)
     {
         $this->experiencia = $experiencia;
+        $this->aumentarNivel();
     }
 
     public function getAtaque()
@@ -108,22 +105,6 @@ class Pokemon
     }
 
 
-    function batalha()
-    {
-        if (rand(1, 100) <= 50) {
-            
-            $this->experiencia += rand(10, 50);
-            $this->aumentarNivel();
-
-            return "O pokemon " . $this->nome . " venceu a batalha!";
-            
-
-        } else {
-
-            return "O pokemon " . $this->nome . " perdeu a batalha!";
-           
-        }
-    } 
     function aumentarstatus()
     {
         $this->ataque += rand(1, 3);
@@ -138,6 +119,7 @@ class Pokemon
                 $this->nivel += 1;
                 $this->experiencia -= 100;
                 $this->aumentarstatus();
+                echo "O pokemon " . $this->nome . " subiu para o nivel " . $this->nivel . "!\n";
             }
         }
     }

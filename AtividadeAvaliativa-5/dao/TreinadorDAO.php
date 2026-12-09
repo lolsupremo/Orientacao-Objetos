@@ -83,9 +83,10 @@ class TreinadorDAO
         $treinadores = [];
         $pokemonDAO = new PokemonDAO();
         foreach ($dados as $d) {
-            $treinador = new Treinador($d['nome'], $pokemonDAO->buscarPokemonPorId($d['pokemon_1_id'])[0]);
+            $treinador = new Treinador($d['nome']);
             $treinador->setId($d['id']);
             $treinador->setDinheiro($d['dinheiro']);
+            $treinador->setPokemon1($pokemonDAO->buscarPokemonPorId($d['pokemon_1_id'])); 
             $treinador->setPokemon2($pokemonDAO->buscarPokemonPorId($d['pokemon_2_id']));
             $treinador->setPokemon3($pokemonDAO->buscarPokemonPorId($d['pokemon_3_id']));
             $treinador->setPokemon4($pokemonDAO->buscarPokemonPorId($d['pokemon_4_id']));

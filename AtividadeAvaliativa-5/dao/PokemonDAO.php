@@ -61,6 +61,22 @@ class PokemonDAO
         return null;
     }
 
+    public function buscarTimePorId($id)
+    {
+        $sql = "SELECT * FROM pokemons WHERE id = ?";
+        $conexao = Conexao::getConexao();
+        $stm = $conexao->prepare($sql);
+        $stm->execute(array($id));
+        $dados = $stm->fetchAll();
+        $pokemons = $this->mapear($dados);
+
+        if(count($pokemons) > 0) {
+            return $pokemons;
+        }
+
+        return null;
+    }
+
     private function mapear(array $dados): array
     {
 
